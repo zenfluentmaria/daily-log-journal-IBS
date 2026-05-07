@@ -1,0 +1,649 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F2E8;--card:#FFFEF9;--text:#1A1A2E;--muted:#6B6580;--border:#E0D8C8;
+  --accent:#C8593A;--mid-purple:#9B8EC4;--lavender:#C4C9F0;--purple:#C9AEED;
+  --mint:#ADE8D4;--ice:#C8DFF5;--peach:#F5D8C8;
+  --step1:#C4C9F0;--step2:#C9AEED;--step3:#E8C6E8;--step4:#F5D8C8;--step5:#ADE8D4;--step6:#A8D4F5;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;}
+
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:var(--card);}
+.nav-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;color:var(--text);}
+.nav-title em{font-style:italic;color:var(--accent);}
+.nav-tabs{display:flex;gap:4px;}
+.nav-tab{font-size:12px;font-weight:500;padding:6px 14px;border-radius:8px;border:1px solid transparent;cursor:pointer;background:none;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all 0.18s;}
+.nav-tab.active{background:var(--text);color:#fff;border-color:var(--text);}
+.nav-tab:not(.active):hover{border-color:var(--border);background:var(--bg);}
+
+.view{display:none;padding:1.5rem;max-width:600px;margin:0 auto;}
+.view.visible{display:block;}
+
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+.cal-month{font-size:14px;font-weight:500;color:var(--text);}
+.cal-nav{display:flex;gap:4px;}
+.cal-btn{background:none;border:1px solid var(--border);border-radius:7px;width:28px;height:28px;cursor:pointer;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.cal-btn:hover{border-color:var(--mid-purple);color:var(--text);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:1rem;}
+.cal-day-name{text-align:center;font-size:10px;font-weight:600;letter-spacing:.8px;color:var(--muted);padding:4px 0;}
+.cal-day{text-align:center;padding:7px 2px;font-size:12px;border-radius:7px;cursor:pointer;color:var(--muted);transition:all 0.15s;border:1.5px solid transparent;}
+.cal-day.other-month{opacity:0.3;cursor:default;}
+.cal-day.has-entry{background:rgba(155,142,196,0.15);color:var(--mid-purple);font-weight:500;}
+.cal-day.today{border-color:var(--accent);color:var(--accent);font-weight:600;}
+.cal-day.today.has-entry{background:rgba(200,89,58,0.1);border-color:var(--accent);}
+.cal-day.selected{background:var(--mid-purple);color:#fff;border-color:var(--mid-purple);}
+.cal-day:not(.other-month):hover:not(.selected){background:rgba(155,142,196,0.12);border-color:var(--mid-purple);}
+.cal-day.future{opacity:0.3;cursor:default;pointer-events:none;}
+
+.cycle-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;}
+.cycle-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:500;}
+.cycle-count{font-size:13px;color:var(--text);font-weight:500;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.75rem;margin-bottom:1rem;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.step-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.step-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--text);flex-shrink:0;}
+.step-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:400;color:var(--text);}
+.step-hint{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem;border-left:2px solid var(--border);padding-left:12px;}
+
+textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);background:var(--bg);resize:none;min-height:100px;line-height:1.65;outline:none;transition:border-color 0.2s;}
+textarea:focus{border-color:var(--mid-purple);}
+textarea::placeholder{color:#B0A8CC;font-size:13px;font-style:italic;}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:3px;}
+
+.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.body-opt{border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;cursor:pointer;background:var(--card);font-size:13px;color:var(--text);display:flex;align-items:center;gap:7px;transition:all 0.15s;user-select:none;}
+.body-opt:hover{border-color:var(--mid-purple);}
+.body-opt.sel{border-color:var(--mid-purple);background:rgba(196,201,240,0.2);}
+.body-opt .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;transition:all 0.15s;}
+.body-opt.sel .dot{background:var(--mid-purple);border-color:var(--mid-purple);}
+
+.prog-bar{display:flex;gap:3px;margin-bottom:1.5rem;}
+.prog-dot{flex:1;height:3px;border-radius:2px;background:var(--border);transition:background 0.4s;}
+.prog-dot.active{background:var(--mid-purple);}
+.prog-dot.done{background:var(--accent);}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;}
+.btn-back{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:8px 0;}
+.btn-back:hover{color:var(--text);}
+.btn-next{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:#fff;background:var(--text);border:none;border-radius:9px;padding:10px 24px;cursor:pointer;transition:background 0.18s,transform 0.1s;}
+.btn-next:hover{background:#2D2D4A;}
+.btn-next:active{transform:scale(0.97);}
+
+.identity-box{background:linear-gradient(135deg,rgba(196,201,240,0.3),rgba(201,174,237,0.25));border:1.5px solid var(--mid-purple);border-radius:14px;padding:1.25rem;text-align:center;margin:1rem 0;}
+.identity-label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mid-purple);margin-bottom:8px;}
+.identity-text{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--text);line-height:1.4;}
+
+/* LOG */
+.log-entry{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:.75rem;cursor:pointer;transition:border-color 0.18s;}
+.log-entry:hover{border-color:var(--mid-purple);}
+.log-entry-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.log-day{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--mid-purple);}
+.log-date{font-size:11px;color:var(--muted);}
+.log-preview{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:6px;}
+.log-identity{font-family:'Playfair Display',serif;font-size:13px;font-style:italic;color:var(--accent);}
+.log-empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:14px;}
+.section-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem;}
+
+.detail-row{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.detail-row:last-of-type{border-bottom:none;}
+.detail-tag{font-size:10px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.detail-text{font-size:14px;color:var(--text);line-height:1.65;white-space:pre-wrap;}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;margin-bottom:1.25rem;background:none;border:none;font-family:'DM Sans',sans-serif;padding:0;}
+.back-link:hover{color:var(--text);}
+
+/* RESULTS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+.stat-num{font-size:28px;font-weight:300;color:var(--text);line-height:1;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+.result-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:400;color:var(--text);margin-bottom:1rem;}
+.result-section{margin-bottom:2rem;}
+.identities-list{display:flex;flex-direction:column;gap:8px;}
+.identity-chip{background:rgba(196,201,240,0.2);border:1px solid var(--lavender);border-radius:10px;padding:10px 14px;}
+.identity-chip-day{font-size:10px;font-weight:600;letter-spacing:1px;color:var(--mid-purple);margin-bottom:3px;}
+.identity-chip-text{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--text);}
+.cycle-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:.75rem;}
+.cycle-card-header{display:flex;justify-content:space-between;margin-bottom:.5rem;}
+.cycle-title{font-size:13px;font-weight:500;color:var(--text);}
+.cycle-meta{font-size:11px;color:var(--muted);}
+.reset-btn{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:8px;padding:8px 18px;cursor:pointer;width:100%;margin-top:.5rem;transition:all 0.18s;}
+.reset-btn:hover{border-color:var(--accent);color:var(--accent);}
+.confirm-reset{display:none;background:rgba(200,89,58,0.08);border:1px solid rgba(200,89,58,0.3);border-radius:10px;padding:1rem;margin-top:.75rem;text-align:center;}
+.confirm-reset p{font-size:13px;color:var(--text);margin-bottom:10px;line-height:1.5;}
+.confirm-row{display:flex;gap:8px;justify-content:center;}
+.confirm-yes{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:#fff;background:var(--accent);border:none;border-radius:7px;padding:7px 18px;cursor:pointer;}
+.confirm-no{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:7px;padding:7px 18px;cursor:pointer;}
+
+.day-selected-banner{background:rgba(155,142,196,0.12);border:1px solid var(--lavender);border-radius:10px;padding:10px 14px;margin-bottom:1.25rem;font-size:13px;color:var(--mid-purple);font-weight:500;text-align:center;}
+</style>
+
+<div class="top-nav">
+  <div class="nav-title">The <em>Unmuted</em> Record</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('record')">Today</button>
+    <button class="nav-tab" onclick="showView('log')">Log</button>
+    <button class="nav-tab" onclick="showView('results')">Results</button>
+  </div>
+</div>
+
+<!-- RECORD VIEW -->
+<div class="view visible" id="view-record">
+  <div style="margin-top:.5rem;margin-bottom:1.25rem;">
+    <div class="cycle-info">
+      <span class="cycle-label" id="cycleLabel">Cycle 1</span>
+      <span class="cycle-count" id="entryCount">0 entries</span>
+    </div>
+    <!-- Calendar -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-btn" onclick="calNav(-1)">‹</button>
+          <button class="cal-btn" onclick="calNav(1)">›</button>
+        </div>
+        <div class="cal-month" id="calMonth"></div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <div class="prog-bar" id="progBar">
+    <div class="prog-dot active" id="pd0"></div>
+    <div class="prog-dot" id="pd1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-dot" id="pd3"></div>
+    <div class="prog-dot" id="pd4"></div>
+    <div class="prog-dot" id="pd5"></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="card" id="step0">
+    <div class="day-selected-banner" id="selectedDateBanner"></div>
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step1)">1</div>
+      <h2 class="step-title">What happened?</h2>
+    </div>
+    <p class="step-hint">The speaking moment, exactly as it happened. No interpretation — just the facts.</p>
+    <textarea id="ans0" maxlength="600" placeholder="e.g. I was presenting in a team meeting. My manager asked a question I wasn't expecting and I froze..."></textarea>
+    <div class="char-count" id="cc0">0 / 600</div>
+    <div class="nav-row"><span></span><button class="btn-next" onclick="goNext(0)">Continue →</button></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card" id="step1" style="display:none">
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step2)">2</div>
+      <h2 class="step-title">Body's first response</h2>
+    </div>
+    <p class="step-hint">Before the thought. Before the story. What happened in your body the moment it went wrong?</p>
+    <div class="body-grid">
+      <div class="body-opt" onclick="toggleBody(this,'Throat tightened')"><div class="dot"></div>Throat tightened</div>
+      <div class="body-opt" onclick="toggleBody(this,'Heart raced')"><div class="dot"></div>Heart raced</div>
+      <div class="body-opt" onclick="toggleBody(this,'Cheeks flushed')"><div class="dot"></div>Cheeks flushed</div>
+      <div class="body-opt" onclick="toggleBody(this,'Mind went blank')"><div class="dot"></div>Mind went blank</div>
+      <div class="body-opt" onclick="toggleBody(this,'Stomach dropped')"><div class="dot"></div>Stomach dropped</div>
+      <div class="body-opt" onclick="toggleBody(this,'Voice got smaller')"><div class="dot"></div>Voice got smaller</div>
+      <div class="body-opt" onclick="toggleBody(this,'Went very still')"><div class="dot"></div>Went very still</div>
+      <div class="body-opt" onclick="toggleBody(this,'Wanted to disappear')"><div class="dot"></div>Wanted to disappear</div>
+    </div>
+    <textarea id="ans1" maxlength="400" placeholder="Add anything else your body did..." style="min-height:70px"></textarea>
+    <div class="nav-row"><button class="btn-back" onclick="goBack(1)">← Back</button><button class="btn-next" onclick="goNext(1)">Continue →</button></div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="card" id="step2" style="display:none">
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step3)">3</div>
+      <h2 class="step-title">The story I told myself</h2>
+    </div>
+    <p class="step-hint">The automatic thought that jumped in before you could stop it. Not what you think now — what you thought then.</p>
+    <textarea id="ans2" maxlength="500" placeholder='"I sounded like I had no idea what I was talking about..."'></textarea>
+    <div class="char-count" id="cc2">0 / 500</div>
+    <div class="nav-row"><button class="btn-back" onclick="goBack(2)">← Back</button><button class="btn-next" onclick="goNext(2)">Continue →</button></div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="card" id="step3" style="display:none">
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step4)">4</div>
+      <h2 class="step-title">Where that story came from</h2>
+    </div>
+    <p class="step-hint">There's an older belief underneath it. Something you've been carrying for a long time. When did you first start believing this?</p>
+    <textarea id="ans3" maxlength="600" placeholder='"Growing up I was always told I was too quiet..."'></textarea>
+    <div class="char-count" id="cc3">0 / 600</div>
+    <div class="nav-row"><button class="btn-back" onclick="goBack(3)">← Back</button><button class="btn-next" onclick="goNext(3)">Continue →</button></div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="card" id="step4" style="display:none">
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step5)">5</div>
+      <h2 class="step-title">What's actually true</h2>
+    </div>
+    <p class="step-hint">Not the story. The evidence. What do you know — from experience, from what people have told you, from what you've built — that contradicts the automatic thought?</p>
+    <textarea id="ans4" maxlength="600" placeholder="e.g. I have led complex projects. My manager regularly asks my opinion privately..."></textarea>
+    <div class="char-count" id="cc4">0 / 600</div>
+    <div class="nav-row"><button class="btn-back" onclick="goBack(4)">← Back</button><button class="btn-next" onclick="goNext(4)">Continue →</button></div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="card" id="step5" style="display:none">
+    <div class="step-header">
+      <div class="step-badge" style="background:var(--step6)">6</div>
+      <h2 class="step-title">Who I am instead</h2>
+    </div>
+    <p class="step-hint">One sentence. Not an affirmation — a statement of who you actually are when you're not running that old story.</p>
+    <textarea id="ans5" maxlength="200" placeholder='"I am someone whose thinking lands — regardless of how the words come out."' style="min-height:85px"></textarea>
+    <div class="char-count" id="cc5">0 / 200</div>
+    <div class="nav-row"><button class="btn-back" onclick="goBack(5)">← Back</button><button class="btn-next" onclick="saveEntry()">Save to log →</button></div>
+  </div>
+
+  <!-- Done -->
+  <div class="card" id="stepDone" style="display:none;text-align:center;">
+    <div style="font-size:32px;margin-bottom:1rem;">✓</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--text);margin-bottom:.5rem;" id="doneDateTitle"></h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;">Your record is saved.</p>
+    <div class="identity-box">
+      <div class="identity-label">Who I am instead</div>
+      <div class="identity-text" id="savedIdentity"></div>
+    </div>
+    <button class="btn-next" style="margin-top:1rem;width:100%" onclick="showView('log')">View full log</button>
+  </div>
+
+  <!-- Already filled -->
+  <div class="card" id="stepAlready" style="display:none;text-align:center;">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:.5rem;" id="alreadyDateText"></p>
+    <p style="font-family:'Playfair Display',serif;font-size:15px;color:var(--text);font-style:italic;" id="alreadyIdentity"></p>
+    <button class="btn-next" style="margin-top:1.25rem;width:100%" onclick="showView('log')">View log</button>
+  </div>
+
+  <!-- Pick a day prompt -->
+  <div class="card" id="stepPick" style="display:none;text-align:center;">
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;">Select a day on the calendar above to fill in your record — or tap today's date to get started.</p>
+  </div>
+</div>
+
+<!-- LOG VIEW -->
+<div class="view" id="view-log">
+  <div id="logList"></div>
+  <div id="logDetail" style="display:none"></div>
+</div>
+
+<!-- RESULTS VIEW -->
+<div class="view" id="view-results">
+  <div id="resultsContent"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'unmuted_journal_v3';
+let state = {cycles:[], currentCycle:1};
+let bodySelected = [];
+let calViewYear, calViewMonth;
+let selectedDate = null;
+
+async function loadState(){
+  try{
+    const r = await window.storage.get(STORAGE_KEY);
+    if(r && r.value) state = JSON.parse(r.value);
+    if(!state.cycles) state.cycles=[];
+    if(!state.currentCycle) state.currentCycle=1;
+  } catch(e){ state={cycles:[],currentCycle:1}; }
+}
+
+async function saveState(){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(dateStr){
+  const d = new Date(dateStr+'T12:00:00');
+  return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function currentCycleEntries(){
+  return state.cycles.filter(e=>e.cycle===state.currentCycle);
+}
+
+function entryForDate(dateStr){
+  return state.cycles.find(e=>e.date===dateStr && e.cycle===state.currentCycle);
+}
+
+// --- CALENDAR ---
+function renderCalendar(){
+  const now = new Date();
+  if(calViewYear===undefined){ calViewYear=now.getFullYear(); calViewMonth=now.getMonth(); }
+  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent = monthNames[calViewMonth]+' '+calViewYear;
+
+  const entries = currentCycleEntries();
+  const entryDates = new Set(entries.map(e=>e.date));
+  const todayS = todayStr();
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML='';
+
+  const dayNames=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  dayNames.forEach(d=>{ const el=document.createElement('div'); el.className='cal-day-name'; el.textContent=d; grid.appendChild(el); });
+
+  const firstDay = new Date(calViewYear, calViewMonth, 1);
+  let startDow = firstDay.getDay(); // 0=Sun
+  startDow = startDow===0?6:startDow-1; // convert to Mon-based
+
+  const daysInMonth = new Date(calViewYear, calViewMonth+1, 0).getDate();
+  const daysInPrev = new Date(calViewYear, calViewMonth, 0).getDate();
+
+  // prev month fill
+  for(let i=0;i<startDow;i++){
+    const day = daysInPrev - startDow + 1 + i;
+    const el=document.createElement('div');
+    el.className='cal-day other-month';
+    el.textContent=day;
+    grid.appendChild(el);
+  }
+
+  // current month
+  for(let d=1;d<=daysInMonth;d++){
+    const dateS = calViewYear+'-'+String(calViewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const el=document.createElement('div');
+    el.textContent=d;
+    let cls='cal-day';
+    if(dateS===todayS) cls+=' today';
+    if(entryDates.has(dateS)) cls+=' has-entry';
+    if(dateS===selectedDate) cls+=' selected';
+    // future days (after today) not selectable
+    const dayDate = new Date(calViewYear, calViewMonth, d);
+    const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+    if(dayDate > todayDate) cls+=' future';
+    el.className=cls;
+    if(!cls.includes('future')){
+      el.onclick = ()=>selectDate(dateS);
+    }
+    grid.appendChild(el);
+  }
+
+  // next month fill
+  const totalCells = startDow + daysInMonth;
+  const remaining = totalCells%7===0?0:7-(totalCells%7);
+  for(let i=1;i<=remaining;i++){
+    const el=document.createElement('div');
+    el.className='cal-day other-month';
+    el.textContent=i;
+    grid.appendChild(el);
+  }
+
+  // update count
+  const cnt = currentCycleEntries().length;
+  document.getElementById('cycleLabel').textContent='Cycle '+state.currentCycle;
+  document.getElementById('entryCount').textContent=cnt+(cnt===1?' entry':' entries');
+}
+
+function calNav(dir){
+  calViewMonth += dir;
+  if(calViewMonth<0){ calViewMonth=11; calViewYear--; }
+  if(calViewMonth>11){ calViewMonth=0; calViewYear++; }
+  renderCalendar();
+}
+
+function selectDate(dateStr){
+  selectedDate = dateStr;
+  renderCalendar();
+  showFormForDate(dateStr);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showFormForDate(dateStr){
+  const existing = entryForDate(dateStr);
+  hideAllSteps();
+
+  if(existing){
+    document.getElementById('stepAlready').style.display='block';
+    document.getElementById('alreadyDateText').textContent=formatDate(dateStr)+' — already filled in.';
+    document.getElementById('alreadyIdentity').textContent='"'+existing.identity+'"';
+    document.getElementById('progBar').style.display='none';
+    return;
+  }
+
+  document.getElementById('progBar').style.display='flex';
+  clearForm();
+  document.getElementById('step0').style.display='block';
+  document.getElementById('selectedDateBanner').textContent=formatDate(dateStr);
+  updateProg(0);
+}
+
+function hideAllSteps(){
+  ['step0','step1','step2','step3','step4','step5','stepDone','stepAlready','stepPick'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display='none';
+  });
+}
+
+function clearForm(){
+  ['ans0','ans1','ans2','ans3','ans4','ans5'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.querySelectorAll('.body-opt').forEach(el=>el.classList.remove('sel'));
+  bodySelected=[];
+  ['cc0','cc2','cc3','cc4','cc5'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='0 / '+el.textContent.split('/')[1].trim(); });
+}
+
+function updateProg(step){
+  for(let i=0;i<6;i++){
+    const d=document.getElementById('pd'+i);
+    if(!d) return;
+    d.className='prog-dot'+(i<step?' done':i===step?' active':'');
+  }
+}
+
+function toggleBody(el,val){
+  el.classList.toggle('sel');
+  if(bodySelected.includes(val)) bodySelected=bodySelected.filter(x=>x!==val);
+  else bodySelected.push(val);
+}
+
+function goNext(n){
+  document.getElementById('step'+n).style.display='none';
+  document.getElementById('step'+(n+1)).style.display='block';
+  updateProg(n+1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goBack(n){
+  document.getElementById('step'+n).style.display='none';
+  document.getElementById('step'+(n-1)).style.display='block';
+  updateProg(n-1);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function saveEntry(){
+  if(!selectedDate) return;
+  const bodyStr=bodySelected.join(', ');
+  const bodyExtra=document.getElementById('ans1').value.trim();
+  const fullBody=bodyStr+(bodyExtra?(bodyStr?'. ':'')+bodyExtra:'');
+
+  const entry={
+    cycle:state.currentCycle,
+    date:selectedDate,
+    moment:document.getElementById('ans0').value.trim()||'—',
+    body:fullBody||'—',
+    story:document.getElementById('ans2').value.trim()||'—',
+    root:document.getElementById('ans3').value.trim()||'—',
+    truth:document.getElementById('ans4').value.trim()||'—',
+    identity:document.getElementById('ans5').value.trim()||'—',
+  };
+
+  state.cycles.push(entry);
+  await saveState();
+
+  hideAllSteps();
+  document.getElementById('progBar').style.display='none';
+  document.getElementById('stepDone').style.display='block';
+  document.getElementById('doneDateTitle').textContent=formatDate(selectedDate)+' saved.';
+  document.getElementById('savedIdentity').textContent=entry.identity;
+  renderCalendar();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Char counts
+function setupCC(taId, ccId, max){
+  const ta=document.getElementById(taId), cc=document.getElementById(ccId);
+  if(!ta||!cc) return;
+  ta.addEventListener('input',()=>{ cc.textContent=ta.value.length+' / '+max; });
+}
+
+// --- LOG ---
+function renderLog(){
+  const list=document.getElementById('logList');
+  const detail=document.getElementById('logDetail');
+  detail.style.display='none'; list.style.display='block';
+
+  if(state.cycles.length===0){
+    list.innerHTML='<div class="log-empty">No entries yet.<br>Pick a day on the calendar to get started.</div>';
+    return;
+  }
+
+  const cycles={};
+  state.cycles.forEach(e=>{ if(!cycles[e.cycle]) cycles[e.cycle]=[]; cycles[e.cycle].push(e); });
+
+  let html='';
+  Object.keys(cycles).sort((a,b)=>b-a).forEach(c=>{
+    const entries=cycles[c].sort((a,b)=>b.date.localeCompare(a.date));
+    html+=`<div class="section-label" style="margin-top:${html?'1.5rem':'.25rem'}">Cycle ${c}</div>`;
+    entries.forEach(e=>{
+      const dateStr=formatDate(e.date);
+      const preview=e.moment.length>80?e.moment.slice(0,80)+'...':e.moment;
+      html+=`<div class="log-entry" onclick="showDetail('${e.date}',${e.cycle})">
+        <div class="log-entry-header">
+          <span class="log-day">${dateStr}</span>
+        </div>
+        <div class="log-preview">${preview}</div>
+        <div class="log-identity">"${e.identity}"</div>
+      </div>`;
+    });
+  });
+  list.innerHTML=html;
+}
+
+function showDetail(date, cycle){
+  const entry=state.cycles.find(e=>e.date===date&&e.cycle===cycle);
+  if(!entry) return;
+  const detail=document.getElementById('logDetail');
+  const list=document.getElementById('logList');
+  list.style.display='none'; detail.style.display='block';
+  detail.innerHTML=`
+    <button class="back-link" onclick="renderLog()">← All entries</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:6px;">
+        <span style="font-family:'Playfair Display',serif;font-size:18px;font-weight:400">${formatDate(entry.date)}</span>
+        <span style="font-size:11px;color:var(--muted)">Cycle ${entry.cycle}</span>
+      </div>
+      <div class="detail-row"><div class="detail-tag">1 — The Speaking Moment</div><div class="detail-text">${entry.moment}</div></div>
+      <div class="detail-row"><div class="detail-tag">2 — Body's First Response</div><div class="detail-text">${entry.body}</div></div>
+      <div class="detail-row"><div class="detail-tag">3 — The Story I Told Myself</div><div class="detail-text">${entry.story}</div></div>
+      <div class="detail-row"><div class="detail-tag">4 — Where That Story Came From</div><div class="detail-text">${entry.root}</div></div>
+      <div class="detail-row"><div class="detail-tag">5 — What's Actually True</div><div class="detail-text">${entry.truth}</div></div>
+      <div class="identity-box"><div class="identity-label">Who I am instead</div><div class="identity-text">${entry.identity}</div></div>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// --- RESULTS ---
+function renderResults(){
+  const el=document.getElementById('resultsContent');
+  if(state.cycles.length===0){
+    el.innerHTML='<div class="log-empty">Complete at least one entry to see your results.</div>';
+    return;
+  }
+  const total=state.cycles.length;
+  const cycleNums=[...new Set(state.cycles.map(e=>e.cycle))];
+  const identities=state.cycles.map(e=>({cycle:e.cycle,date:e.date,text:e.identity}));
+
+  let cycleHtml='';
+  cycleNums.sort((a,b)=>b-a).forEach(c=>{
+    const entries=state.cycles.filter(e=>e.cycle===c);
+    const dates=entries.map(e=>e.date).sort();
+    const startStr=formatDate(dates[0]);
+    const endStr=formatDate(dates[dates.length-1]);
+    cycleHtml+=`<div class="cycle-card">
+      <div class="cycle-card-header"><span class="cycle-title">Cycle ${c}</span><span class="cycle-meta">${entries.length} entries</span></div>
+      <div style="font-size:12px;color:var(--muted)">${startStr} – ${endStr}</div>
+    </div>`;
+  });
+
+  const identHtml=identities.slice().reverse().map(i=>`
+    <div class="identity-chip">
+      <div class="identity-chip-day">Cycle ${i.cycle} · ${formatDate(i.date)}</div>
+      <div class="identity-chip-text">"${i.text}"</div>
+    </div>`).join('');
+
+  el.innerHTML=`
+    <div class="stat-grid" style="margin-top:.5rem">
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">total entries</div></div>
+      <div class="stat-card"><div class="stat-num">${cycleNums.length}</div><div class="stat-label">cycles</div></div>
+      <div class="stat-card"><div class="stat-num">${currentCycleEntries().length}</div><div class="stat-label">this cycle</div></div>
+      <div class="stat-card"><div class="stat-num">${identities.length}</div><div class="stat-label">identity statements</div></div>
+    </div>
+    <div class="result-section">
+      <div class="result-heading">Your identity statements</div>
+      <div class="section-label">Every "who I am instead" — all cycles</div>
+      <div class="identities-list" style="margin-top:.75rem">${identHtml}</div>
+    </div>
+    <div class="result-section">
+      <div class="result-heading">Cycles</div>
+      ${cycleHtml}
+    </div>
+    <div class="result-section">
+      <div class="result-heading">Start a new cycle</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:.75rem">Archives the current cycle and opens a fresh 30-day log. All past entries stay in your results forever.</p>
+      <button class="reset-btn" onclick="document.getElementById('confirmReset').style.display='block'">Archive cycle ${state.currentCycle} and start fresh</button>
+      <div class="confirm-reset" id="confirmReset">
+        <p>Cycle ${state.currentCycle} will be archived.<br>All your entries and identity statements stay saved.</p>
+        <div class="confirm-row">
+          <button class="confirm-yes" onclick="resetCycle()">Yes, start new cycle</button>
+          <button class="confirm-no" onclick="document.getElementById('confirmReset').style.display='none'">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function resetCycle(){
+  state.currentCycle++;
+  await saveState();
+  renderResults();
+  renderCalendar();
+  showView('record');
+}
+
+function showView(v){
+  ['record','log','results'].forEach(name=>{
+    document.getElementById('view-'+name).classList.toggle('visible',name===v);
+  });
+  document.querySelectorAll('.nav-tab').forEach((tab,i)=>{
+    tab.classList.toggle('active',['record','log','results'][i]===v);
+  });
+  if(v==='record'){ renderCalendar(); if(!selectedDate){ hideAllSteps(); document.getElementById('stepPick').style.display='block'; document.getElementById('progBar').style.display='none'; } }
+  if(v==='log') renderLog();
+  if(v==='results') renderResults();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+setupCC('ans0','cc0',600);
+setupCC('ans2','cc2',500);
+setupCC('ans3','cc3',600);
+setupCC('ans4','cc4',600);
+setupCC('ans5','cc5',200);
+
+(async()=>{
+  await loadState();
+  hideAllSteps();
+  document.getElementById('stepPick').style.display='block';
+  document.getElementById('progBar').style.display='none';
+  renderCalendar();
+})();
+</script>
